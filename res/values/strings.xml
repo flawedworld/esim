@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="app_name">eSIM</string>
+
+    <!-- Top-level screens -->
+    <string name="profile_list_title">eSIM profiles</string>
+    <string name="provision_title">Set up eSIM</string>
+    <string name="resolution_title">Confirm eSIM action</string>
+    <string name="transfer_title">Transfer eSIM</string>
+    <string name="transfer_intro">A profile can\'t be copied directly between devices. To move a SIM here, your carrier re-issues it to this device — then download it below.</string>
+    <string name="transfer_smds">Look for a transferred SIM</string>
+    <string name="transfer_smds_subtitle">Check your carrier\'s discovery server for a profile waiting for this device</string>
+    <string name="transfer_qr">Scan QR code</string>
+    <string name="transfer_qr_subtitle">Scan an activation code your carrier issued for this device</string>
+    <string name="transfer_manual">Enter activation code</string>
+    <string name="transfer_manual_subtitle">Type or paste an LPA: code from your carrier</string>
+
+    <!-- Empty / loading state -->
+    <string name="empty_no_profiles">No eSIM profiles installed</string>
+    <string name="empty_action_add">Add eSIM</string>
+    <string name="loading_profiles">Loading profiles…</string>
+
+    <!-- Profile list -->
+    <string name="profile_list_add">Add eSIM</string>
+    <string name="profile_state_enabled">Active</string>
+    <string name="profile_state_disabled">Inactive</string>
+
+    <!-- Add profile -->
+    <string name="add_profile_title">Add eSIM</string>
+    <string name="add_profile_qr">Scan QR code</string>
+    <string name="add_profile_qr_subtitle">Use the camera to scan an activation code</string>
+    <string name="add_profile_manual">Enter activation code</string>
+    <string name="add_profile_manual_subtitle">Type or paste an LPA: code from your carrier</string>
+    <string name="add_profile_smds">Look up via SM-DS</string>
+    <string name="add_profile_smds_subtitle">Discover a profile from your carrier’s discovery server</string>
+
+    <!-- Carrier portal (TS.43 websheet) -->
+    <string name="carrier_portal_title">Carrier setup</string>
+    <string name="add_profile_carrier">Set up with carrier</string>
+    <string name="add_profile_carrier_subtitle">Use your carrier’s entitlement server (TS.43) to provision an eSIM</string>
+    <string name="carrier_entitlement_title">Set up with carrier</string>
+    <string name="carrier_entitlement_help">Enter your carrier’s entitlement server. Your SIM is authenticated to this server (TS.43) to find a profile for this device.</string>
+    <string name="carrier_entitlement_server_label">Entitlement server</string>
+    <string name="carrier_entitlement_continue">Continue</string>
+    <string name="carrier_entitlement_working">Contacting carrier…</string>
+    <string name="carrier_entitlement_failed">Carrier setup failed: %1$s</string>
+    <string name="carrier_entitlement_done">Carrier setup complete.</string>
+
+    <!-- SM-DS discovery -->
+    <string name="smds_title">Look up eSIM profiles</string>
+    <string name="smds_explainer">Checking for profiles sends your eUICC identifier (EID) to the discovery server below. This only happens when you tap Check.</string>
+    <string name="smds_server_label">Discovery server</string>
+    <string name="smds_check">Check for profiles</string>
+    <string name="smds_searching">Contacting discovery server…</string>
+    <string name="smds_no_results">No profiles are waiting for this device.</string>
+    <string name="smds_results_title">Profiles found</string>
+    <string name="smds_download">Download</string>
+    <string name="smds_failed">Lookup failed: %1$s</string>
+
+    <!-- Advanced options (SM-DS override + test CA) -->
+    <string name="advanced_options">Advanced options</string>
+    <string name="advanced_smds_label">Discovery server (SM-DS)</string>
+    <string name="advanced_smds_hint">Leave blank to use the default GSMA discovery server</string>
+    <string name="advanced_test_ca_label">Trust GSMA test CA</string>
+    <string name="advanced_test_ca_summary">Allow test eSIM servers, in addition to production. For testing only.</string>
+    <string name="advanced_save">Save</string>
+    <string name="advanced_test_ca_warning_title">Trust test certificates?</string>
+    <string name="advanced_test_ca_warning_body">This trusts the GSMA test certificate issuer in addition to the production one. It lets test eSIM servers present a valid-looking connection, which reduces protection against a fake server. Only enable this for testing, and turn it off afterwards. Production servers keep working either way.</string>
+    <string name="advanced_test_ca_warning_confirm">Enable for testing</string>
+
+    <!-- Manual entry -->
+    <string name="manual_entry_title">Activation code</string>
+    <string name="manual_entry_label">LPA: activation code</string>
+    <string name="manual_entry_hint">LPA:1$smdp.example.com$ABC123</string>
+    <string name="manual_entry_continue">Continue</string>
+    <string name="manual_entry_invalid">That activation code could not be parsed.</string>
+
+    <!-- Confirmation code -->
+    <string name="confirmation_code_title">Confirmation code</string>
+    <string name="confirmation_code_help">Your carrier requires a confirmation code to download this eSIM profile. Enter the code your carrier provided.</string>
+    <string name="confirmation_code_label">Confirmation code</string>
+    <string name="confirmation_code_confirm">Confirm</string>
+
+    <!-- Download progress -->
+    <string name="download_progress_title">Downloading eSIM</string>
+    <string name="download_progress_step_init">Connecting to carrier…</string>
+    <string name="download_progress_step_auth">Authenticating with carrier…</string>
+    <string name="download_progress_step_download">Downloading profile…</string>
+    <string name="download_progress_step_install">Installing profile…</string>
+    <string name="download_cancel">Cancel</string>
+
+    <!-- Profile details -->
+    <string name="profile_details_title">Profile</string>
+    <string name="profile_details_iccid">ICCID</string>
+    <string name="profile_details_provider">Provider</string>
+    <string name="profile_details_state">State</string>
+    <string name="profile_details_slot">Slot</string>
+    <string name="profile_action_enable">Enable</string>
+    <string name="profile_action_disable">Disable</string>
+    <string name="profile_action_rename">Rename</string>
+    <string name="profile_action_delete">Delete</string>
+    <string name="profile_delete_confirm_title">Delete eSIM?</string>
+    <string name="profile_delete_confirm_body">This will permanently remove the profile from this eUICC. This cannot be undone.</string>
+    <string name="profile_delete_confirm_yes">Delete</string>
+    <string name="profile_delete_confirm_no">Cancel</string>
+    <string name="profile_rename_title">Rename profile</string>
+    <string name="profile_rename_label">Nickname</string>
+    <string name="profile_rename_save">Save</string>
+    <string name="profile_not_found">Profile not found</string>
+
+    <!-- Common -->
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="content_desc_back">Back</string>
+
+    <!-- QR scanner -->
+    <string name="qr_scan_title">Scan eSIM QR code</string>
+    <string name="qr_scan_requesting_permission">Requesting camera permission…</string>
+    <string name="qr_scan_no_permission_body">Scanning a QR code requires camera access.</string>
+    <string name="qr_scan_grant_permission">Grant camera access</string>
+    <string name="qr_scan_type_instead">Type the code instead</string>
+
+    <!-- Slot picker -->
+    <string name="slot_picker_title">Choose eUICC</string>
+    <string name="slot_picker_help">This device has multiple eUICCs. Choose where to install the new profile.</string>
+    <string name="slot_picker_internal">Internal</string>
+    <string name="slot_picker_removable">Removable</string>
+    <string name="slot_picker_slot_label">Slot %1$d</string>
+    <string name="slot_picker_eid">EID %1$s</string>
+    <string name="slot_picker_eid_hidden">EID hidden</string>
+    <string name="slot_picker_eid_show">Show</string>
+    <string name="slot_picker_eid_hide">Hide</string>
+
+    <!-- Snackbars -->
+    <string name="snackbar_profile_enabled">Profile enabled</string>
+    <string name="snackbar_profile_disabled">Profile disabled</string>
+    <string name="snackbar_profile_renamed">Profile renamed</string>
+    <string name="snackbar_profile_deleted">Profile deleted</string>
+    <string name="snackbar_profile_action_failed">Operation failed</string>
+
+    <!-- Download terminal screens -->
+    <string name="download_complete">Profile installed</string>
+    <string name="download_complete_iccid">ICCID: %1$s</string>
+    <string name="download_failed_title">Download failed</string>
+
+    <!-- Errors -->
+
+    <!-- Resolution prompts (already used by ResolutionActivity) -->
+    <string name="deactivate_sim_title">Deactivate current SIM?</string>
+    <string name="deactivate_sim_body">To enable this eSIM profile the current SIM must be deactivated. Continue?</string>
+    <string name="deactivate_sim_continue">Deactivate and continue</string>
+    <string name="no_privileges_title">Carrier privileges required</string>
+    <string name="no_privileges_body">This action requires carrier privileges that the calling app does not currently hold.</string>
+</resources>

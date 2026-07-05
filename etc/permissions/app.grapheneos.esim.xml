@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: MIT
+
+Privileged-permission allowlist for app.grapheneos.esim.
+Required because the app sits in /system_ext/priv-app and is signed
+with the platform certificate. Each permission is granted only because
+the Phase-1 code actually exercises it (least privilege):
+
+  WRITE_EMBEDDED_SUBSCRIPTIONS  identifies the app as the system LPA and
+                                gates every EuiccCardManager operation
+                                (getAllProfiles, prepareDownload,
+                                loadBoundProfilePackage, disableProfile,
+                                deleteProfile, setNickname,
+                                setDefaultSmdpAddress, resetMemory).
+  READ_PRIVILEGED_PHONE_STATE   needed by EuiccManager.getEid() and the
+                                privileged slot/card-id read paths.
+  MODIFY_PHONE_STATE            needed when toggling/switching profiles
+                                (disableProfile/switch with refresh).
+
+Permissions intentionally NOT requested (not used by current code; add
+only when the code that needs them lands, to keep least privilege):
+  - WRITE_SECURE_SETTINGS: the LPA never writes Settings.Secure; the
+    default SM-DP+ address is stored on the eUICC via
+    EuiccCardManager.setDefaultSmdpAddress, not in secure settings.
+  - SECURE_ELEMENT_PRIVILEGED_OPERATION and any secure_element GID
+    mapping: OMAPI ISD-R channel access (android.se.omapi) does not
+    require the privileged-operation permission or secure_element group
+    membership. Access is gated by the eUICC's on-card ARF/ARA-M, which
+    must NOT be bypassed.
+-->
+<permissions>
+    <privapp-permissions package="app.grapheneos.esim">
+        <permission name="android.permission.WRITE_EMBEDDED_SUBSCRIPTIONS"/>
+        <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
+        <permission name="android.permission.MODIFY_PHONE_STATE"/>
+    </privapp-permissions>
+</permissions>

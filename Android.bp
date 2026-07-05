@@ -1,0 +1,100 @@
+
+// GrapheneOS eSIM — open-source Local Profile Assistant for GrapheneOS.
+// Bundled into the OS image as a privileged system_ext app, signed with
+// the platform certificate so it can hold WRITE_EMBEDDED_SUBSCRIPTIONS,
+// bind to BIND_EUICC_SERVICE, and call EuiccCardManager (@SystemApi).
+
+android_app {
+    name: "eSIM",
+    srcs: ["src/**/*.kt"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    platform_apis: true,
+
+    static_libs: [
+        "androidx.core_core-ktx",
+        "androidx.activity_activity-compose",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-core",
+        "androidx.compose.ui_ui-tooling-preview",
+        "androidx.navigation_navigation-compose",
+        "androidx.camera_camera-core",
+        "androidx.camera_camera-camera2",
+        "androidx.camera_camera-lifecycle",
+        // Modern Compose-native CameraX preview surface (CameraXViewfinder),
+        // replacing the legacy View-based camera-view/PreviewView. camera-compose
+        // is built against the androidx.camera.viewfinder_* 1.7.0-alpha02
+        // artifacts (ImplementationMode / MutableCoordinateTransformer), so pull
+        // those explicitly rather than the older camera-viewfinder-* modules.
+        "androidx.camera_camera-compose",
+        "androidx.camera.viewfinder_viewfinder-compose",
+        "androidx.camera.viewfinder_viewfinder-core",
+        "kotlinx_coroutines",
+        "kotlinx_coroutines_android",
+        "zxing-core",
+        // BouncyCastle bcprov for the SGP.22 ASN.1 / DER codec (only
+        // org.bouncycastle.asn1.* is used). bcpkix is not needed.
+        "bouncycastle-unbundled",
+        // AOSP TS.43 carrier-entitlement (ODSA) library, for the §13.3
+        // carrier-portal / entitlement flow.
+        "service-entitlement",
+    ],
+
+    // Enable the Compose compiler plugin. Without this, @Composable
+    // functions are not transformed and calls like remember/mutableStateOf
+    // fall through to the plain Kotlin inliner, which hits a JVM back-end
+    // ICE ("Couldn't inline method call: remember"). Matches how SystemUI's
+    // Compose modules enable it.
+    kotlincflags: [
+        "-P plugin:androidx.compose.compiler.plugins.kotlin:sourceInformation=true",
+    ],
+
+    required: [
+        "etc_permissions_app.grapheneos.esim.xml",
+        "etc_default-permissions_app.grapheneos.esim.xml",
+    ],
+}
+
+prebuilt_etc {
+    name: "etc_permissions_app.grapheneos.esim.xml",
+    src: "etc/permissions/app.grapheneos.esim.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+// Default runtime-permission grant (CAMERA for the QR scanner). Placed in
+// system_ext/etc/default-permissions so DefaultPermissionGrantPolicy grants
+// it at first boot; kept user-revocable (fixed="false").
+prebuilt_etc {
+    name: "etc_default-permissions_app.grapheneos.esim.xml",
+    src: "etc/default-permissions/app.grapheneos.esim.xml",
+    sub_dir: "default-permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+// Unit tests for the RSP parsing/validation layer (activation-code parser,
+// confirmation-code hasher, ES9+ status mapping, FQDN matcher, message
+// parsers). Instrumented because some units use org.json, which is part of
+// the Android runtime rather than the host JVM.
+android_test {
+    name: "eSIMUnitTests",
+    srcs: ["tests/unit/**/*.kt"],
+    manifest: "tests/AndroidManifest.xml",
+    certificate: "platform",
+    platform_apis: true,
+    instrumentation_for: "eSIM",
+    static_libs: [
+        "androidx.test.core",
+        "androidx.test.rules",
+        "androidx.test.ext.junit",
+        "junit",
+    ],
+    test_suites: ["device-tests"],
+}

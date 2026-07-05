@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!-- SPDX-License-Identifier: MIT -->
+<!--
+    Default runtime-permission grant for the GrapheneOS eSIM LPA.
+
+    CAMERA is granted by default so the activation-code QR scanner works
+    out of the box when the user opens "Add profile" from the eSIM UI,
+    without an interstitial permission prompt on first use.
+
+    fixed="false": the grant is user-revocable. The scanner degrades
+    gracefully to manual activation-code entry if the user revokes it
+    (QrScanScreen re-requests at runtime), so we do not lock the
+    permission with a fixed grant.
+-->
+<exceptions>
+    <exception package="app.grapheneos.esim">
+        <permission name="android.permission.CAMERA" fixed="false"/>
+    </exception>
+</exceptions>

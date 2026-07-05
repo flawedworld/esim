@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="app.grapheneos.esim">
+
+    <!--
+        Privileged permissions, granted via the privapp allowlist in
+        etc/permissions/app.grapheneos.esim.xml. Scoped to least
+        privilege: only the permissions the current code actually uses
+        are requested here. See that file for the rationale and for the
+        list of privileged permissions deliberately NOT requested.
+    -->
+    <uses-permission android:name="android.permission.WRITE_EMBEDDED_SUBSCRIPTIONS"
+        tools:ignore="ProtectedPermissions"/>
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"
+        tools:ignore="ProtectedPermissions"/>
+    <uses-permission android:name="android.permission.MODIFY_PHONE_STATE"
+        tools:ignore="ProtectedPermissions"/>
+
+    <!--
+        OMAPI access to the eUICC's ISD-R applet (android.se.omapi) needs
+        no manifest permission and no secure_element GID: the logical
+        channel is gated by the eUICC's on-card ARF/ARA-M access rules,
+        which are a security control we honour rather than bypass.
+    -->
+
+    <!-- Normal-runtime permissions. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+
+    <uses-feature android:name="android.hardware.telephony.euicc" android:required="true"/>
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+
+    <application
+        android:name=".App"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.eSIM"
+        android:networkSecurityConfig="@xml/network_security_config"
+        tools:ignore="MissingApplicationIcon">
+
+        <!--
+            EuiccService: the framework binds the highest-priority resolver
+            of android.service.euicc.EuiccService and routes every embedded-
+            subscription operation through it. priority="100" matches the
+            AOSP EuiccService example.
+        -->
+        <service
+            android:name=".service.LpaEuiccService"
+            android:exported="true"
+            android:permission="android.permission.BIND_EUICC_SERVICE"
+            android:directBootAware="false">
+            <intent-filter android:priority="100">
+                <action android:name="android.service.euicc.EuiccService"/>
+            </intent-filter>
+        </service>
+
+        <!--
+            Re-fires unsent SGP.22 notifications after boot. SGP.22
+            requires the LPA to retry handleNotification calls for
+            installed/enabled/disabled/deleted profiles whose ack to the
+            SM-DP+ failed. Implementation lands in M2/M3.
+        -->
+        <receiver
+            android:name=".service.BootCompletedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+
+        <!--
+            User-facing launcher entry. Permissionless so the launcher
+            (or any user-tapped intent) can open it; the LpaEuiccService
+            is what the framework binds privileged operations against.
+            Also handles LPA: deep links scanned by an external camera.
+        -->
+        <!--
+            Carrier-portal WebView (TS.43 websheet). Not
+            exported: launched only internally by our own flow, for a
+            result. Runs the portal in an isolated, ephemeral WebView with
+            a per-session domain allowlist (see CarrierPortalActivity).
+        -->
+        <activity
+            android:name=".ui.CarrierPortalActivity"
+            android:exported="false"
+            android:label="@string/carrier_portal_title"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+
+        <!--
+            No launcher entry: this LPA is reached only through the system
+            eSIM UI (Settings → SIMs → the MANAGE/PROVISION EuiccService
+            intents, handled by the ManageActivity alias / ProvisionActivity
+            below) and via LPA: activation-code deep links. There is
+            deliberately no MAIN/LAUNCHER intent-filter, so no home-screen
+            icon appears. MainActivity stays exported because the Settings
+            alias targets it and the VIEW filter accepts external deep links.
+        -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <!--
+                    GSMA activation-code URIs use the uppercase "LPA:" prefix,
+                    but Android lowercases the incoming intent's scheme before
+                    matching, and intent-filter scheme matching is
+                    case-sensitive. Declare both so an "LPA:1$..." deep link
+                    resolves regardless of how the source cased it.
+                -->
+                <data android:scheme="lpa"/>
+                <data android:scheme="LPA"/>
+            </intent-filter>
+        </activity>
+
+        <!--
+            EuiccService.ACTION_MANAGE_EMBEDDED_SUBSCRIPTIONS handler.
+            The framework's EuiccConnector.findBestComponent rejects
+            activities that do not declare BIND_EUICC_SERVICE on the
+            handler component itself (signature-only permission, only
+            system_server can launch it). Aliasing MainActivity keeps
+            the user experience identical between launcher and Settings
+            entry points.
+        -->
+        <activity-alias
+            android:name=".ui.ManageActivity"
+            android:targetActivity=".ui.MainActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_EUICC_SERVICE"
+            android:label="@string/app_name">
+            <intent-filter android:priority="100">
+                <action android:name="android.service.euicc.action.MANAGE_EMBEDDED_SUBSCRIPTIONS"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.service.euicc.category.EUICC_UI"/>
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name=".ui.ProvisionActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_EUICC_SERVICE"
+            android:label="@string/provision_title">
+            <intent-filter android:priority="100">
+                <action android:name="android.service.euicc.action.PROVISION_EMBEDDED_SUBSCRIPTION"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.service.euicc.category.EUICC_UI"/>
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.ResolutionActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_EUICC_SERVICE"
+            android:label="@string/resolution_title"
+            android:excludeFromRecents="true">
+            <intent-filter android:priority="100">
+                <!--
+                    Since Q the framework routes ALL download-time resolvable
+                    errors (confirmation code, policy rules) through the single
+                    ACTION_RESOLVE_RESOLVABLE_ERRORS action, carrying the specific
+                    errors as a bitmap in EXTRA_RESOLVABLE_ERRORS
+                    (EuiccController launches this action). RESOLVE_CONFIRMATION_CODE
+                    is the pre-Q deprecated action, kept for completeness.
+                -->
+                <action android:name="android.service.euicc.action.RESOLVE_RESOLVABLE_ERRORS"/>
+                <action android:name="android.service.euicc.action.RESOLVE_NO_PRIVILEGES"/>
+                <action android:name="android.service.euicc.action.RESOLVE_DEACTIVATE_SIM"/>
+                <action android:name="android.service.euicc.action.RESOLVE_CONFIRMATION_CODE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+
+        <!--
+            Stub for ACTION_TRANSFER_EMBEDDED_SUBSCRIPTIONS: eSIM transfer
+            is not implemented, so this shows a "not supported" screen so
+            Settings does not crash dispatching to us.
+        -->
+        <activity
+            android:name=".ui.TransferActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_EUICC_SERVICE"
+            android:label="@string/transfer_title">
+            <intent-filter android:priority="100">
+                <action android:name="android.service.euicc.action.TRANSFER_EMBEDDED_SUBSCRIPTIONS"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.service.euicc.category.EUICC_UI"/>
+            </intent-filter>
+        </activity>
+
+    </application>
+</manifest>

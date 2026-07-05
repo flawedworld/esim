@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: MIT
+
+SGP.22 §4.5 requires SM-DP+/SM-DS endpoints to be authenticated via the
+GSMA CI root certificate set, separately from the device's general system
+trust store. The PinningTrustManager in rsp/ enforces this in code; this
+file additionally locks the system trust set down so accidental code
+paths cannot fall through to user-installed CAs for RSP traffic.
+
+base-config below clears trust-anchors for user-installed CAs (system
+only) and disables cleartext for the entire app.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>
